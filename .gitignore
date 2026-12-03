@@ -3,7 +3,10 @@ data/
 *.zip
 *.npy
 *.joblib
+
 reports/
+results/**/training_history.csv
+results/**/feature_importance.csv
 
 # Python
 .venv/

@@ -92,10 +92,14 @@ def main():
     
     print(f'Building Model...', flush=True)
     model = RandomForestClassifier(
-        n_estimators=args.n_estimators, max_depth=args.max_depth,
-        min_samples_leaf=args.min_samples_leaf, max_features='sqrt',
+        n_estimators=args.n_estimators, 
+        max_depth=args.max_depth,
+        min_samples_leaf=args.min_samples_leaf, 
+        max_features='sqrt',
         class_weight=None if args.class_weight == 'none' else args.class_weight,
-        random_state=args.seed, n_jobs=args.n_jobs, verbose=1)
+        random_state=args.seed, 
+        n_jobs=args.n_jobs, 
+        verbose=1)
     print(f'Training {args.n_estimators} trees on CPU ...', flush=True)
     start = time.perf_counter()
     model.fit(X_train, y_train)
