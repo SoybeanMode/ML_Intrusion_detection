@@ -21,11 +21,11 @@ N_ESTIMATORS = 1000
 MAX_DEPTH = 6
 LEARNING_RATE = 0.05
 EARLY_STOPPING = 50
-SEED = 195
+SEED = 420 #heh
 
 
 def main():
-    # Load the same raw features used by Random Forest. Trees don't need scaling.
+    # Load the same raw features used by Random Forest
     X_train = np.load(DATA_DIR / 'X_train.npy', mmap_mode='r')
     y_train = np.load(DATA_DIR / 'y_train.npy')
     X_val = np.load(DATA_DIR / 'X_val.npy', mmap_mode='r')
