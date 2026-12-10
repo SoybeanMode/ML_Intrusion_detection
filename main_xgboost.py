@@ -14,14 +14,15 @@ from sklearn.metrics import (
 from xgboost import XGBClassifier
 
 
-# Change these settings as needed.
-DATA_DIR = Path('data/sample')
-DEVICE = 'cuda'  # Use 'cpu' if you are not training on an NVIDIA GPU.
-N_ESTIMATORS = 1000
-MAX_DEPTH = 6
-LEARNING_RATE = 0.05
-EARLY_STOPPING = 50
-SEED = 420 #heh
+from config import DATA_DIR, XGB_CONFIG
+
+DEVICE = 'cuda'  # Change to 'cpu' if needed.
+
+N_ESTIMATORS = XGB_CONFIG["n_estimators"]
+MAX_DEPTH = XGB_CONFIG["max_depth"]
+LEARNING_RATE = XGB_CONFIG["learning_rate"]
+EARLY_STOPPING = XGB_CONFIG["early_stopping_rounds"]
+SEED = XGB_CONFIG["seed"]
 
 
 def main():

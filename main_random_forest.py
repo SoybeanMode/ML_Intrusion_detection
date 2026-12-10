@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Train a scikit-learn Random Forest on preprocessed CIC-IDS2017 arrays.
 
-Install: python -m pip install numpy pandas scikit-learn joblib
-Run from project root: python train_random_forest.py
-Uses raw training/validation features. Never loads the test set.
-Binary labels: 0 = BENIGN, 1 = attack. Runs on CPU.
-"""
-import argparse
 import json
 import platform
 import time
@@ -22,6 +15,17 @@ from sklearn.metrics import (accuracy_score, average_precision_score,
                              balanced_accuracy_score, classification_report,
                              confusion_matrix, f1_score, precision_score,
                              recall_score, roc_auc_score)
+
+from config import DATA_DIR, RF_CONFIG
+
+
+N_ESTIMATORS = RF_CONFIG["n_estimators"]
+MAX_DEPTH = RF_CONFIG["max_depth"]
+MIN_SAMPLES_LEAF = RF_CONFIG["min_samples_leaf"]
+SEED = RF_CONFIG["seed"]
+
+CLASS_WEIGHT = None
+N_JOBS = 4
 
 
 def load_split(directory, name):
@@ -45,62 +49,28 @@ def load_split(directory, name):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--data-dir', type=Path, default=Path('data/sample'))
-    p.add_argument('--output-dir', type=Path, default=None)
-    p.add_argument('--n-estimators', type=int, default=100)
-    p.add_argument('--max-depth', type=int, default=None)
-    p.add_argument('--min-samples-leaf', type=int, default=1)
-    p.add_argument('--class-weight', choices=['none', 'balanced', 'balanced_subsample'], default='none')
-    p.add_argument('--n-jobs', type=int, default=4, help='Parallel CPU workers; -1 uses all cores.')
-    p.add_argument('--seed', type=int, default=42)
-    args = p.parse_args()
-
-    output = args.output_dir or Path('results') / ('random_forest_' + datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
+    output = Path('results') / ('random_forest_' + datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
 
     print('Loading training and validation arrays ...', flush=True)
-    X_train, y_train = load_split(args.data_dir, 'train')
-    X_val, y_val = load_split(args.data_dir, 'val')
+    X_train, y_train = load_split(DATA_DIR, 'train')
+    X_val, y_val = load_split(DATA_DIR, 'val')
 
-    report_path = args.data_dir / 'preprocessing_report.json'
+    report_path = DATA_DIR / 'preprocessing_report.json'
     preprocessing = json.loads(report_path.read_text(encoding='utf-8'))
     feature_names = preprocessing['feature_names']
-    metadata = pd.read_csv(args.data_dir / 'val_metadata.csv')
-
-    if args.n_estimators < 1 or args.min_samples_leaf < 1 or args.n_jobs == 0:
-        p.error('Tree count and min-samples-leaf must be positive; n-jobs cannot be zero.')
-
-    if args.max_depth is not None and args.max_depth < 1:
-        p.error('max-depth must be positive.')
-    
-    if output.exists() and any(output.iterdir()):
-        p.error('Output directory is not empty. Choose another --output-dir.')
-
-    if X_train.shape[1] != X_val.shape[1]:
-        raise ValueError('Training and validation feature counts differ.')
-    
-    if len(feature_names) != X_train.shape[1] or len(set(feature_names)) != len(feature_names):
-        raise ValueError('Feature names do not match arrays.')
-   
-    if len(metadata) != len(y_val) or not np.array_equal(metadata['y'].to_numpy(), y_val):
-        raise ValueError('Validation metadata does not align with validation labels.')
-    
-    if not np.array_equal((metadata.attack_label != 'BENIGN').astype(int).to_numpy(), y_val):
-        raise ValueError('Attack names do not agree with binary labels.')
-
-
+    metadata = pd.read_csv(DATA_DIR / 'val_metadata.csv')
     
     print(f'Building Model...', flush=True)
     model = RandomForestClassifier(
-        n_estimators=args.n_estimators, 
-        max_depth=args.max_depth,
-        min_samples_leaf=args.min_samples_leaf, 
+        n_estimators=N_ESTIMATORS, 
+        max_depth=MAX_DEPTH,
+        min_samples_leaf=MIN_SAMPLES_LEAF, 
         max_features='sqrt',
-        class_weight=None if args.class_weight == 'none' else args.class_weight,
-        random_state=args.seed, 
-        n_jobs=args.n_jobs, 
+        class_weight=CLASS_WEIGHT,
+        random_state=SEED, 
+        n_jobs=N_JOBS, 
         verbose=1)
-    print(f'Training {args.n_estimators} trees on CPU ...', flush=True)
+    print(f'Training {N_ESTIMATORS} trees on CPU ...', flush=True)
     start = time.perf_counter()
     model.fit(X_train, y_train)
     fit_seconds = time.perf_counter() - start
@@ -149,7 +119,7 @@ def main():
         'model': 'RandomForestClassifier', 'evaluation_split': 'validation',
         'task': 'binary intrusion detection', 'label_mapping': {'0': 'BENIGN', '1': 'ATTACK'},
         'decision_rule': 'attack probability > 0.5; ties are benign',
-        'data_dir': str(args.data_dir.resolve()),
+        'data_dir': str(DATA_DIR.resolve()),
         'train_rows': len(y_train), 'validation_rows': len(y_val),
         'feature_names': feature_names, 'parameters': model.get_params(),
         'fit_seconds': fit_seconds, 'validation_predict_seconds': predict_seconds,

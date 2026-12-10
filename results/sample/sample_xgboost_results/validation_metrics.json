@@ -17,7 +17,7 @@
       "tp": 149
     }
   },
-  "training_seconds": 1.0948104000126477,
+  "training_seconds": 1.9132313000154682,
   "best_round": 154,
   "device": "cuda:0",
   "settings": {

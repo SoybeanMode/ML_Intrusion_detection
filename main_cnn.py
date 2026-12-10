@@ -22,19 +22,20 @@ from sklearn.metrics import (
     recall_score, roc_auc_score,
 )
 
+from config import DATA_DIR, CNN_CONFIG
 
-DATA_DIR = Path('data/sample')
 DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
-EPOCHS = 100
-BATCH_SIZE = 32768
-LEARNING_RATE = 0.001
-WEIGHT_DECAY = 0.0001
-PATIENCE = 10
-SEED = 69 #heh
-CONV_CHANNELS = (32, 64)
-KERNEL_SIZE = 3
-HIDDEN_SIZE = 64
-DROPOUT = 0.2
+
+EPOCHS = CNN_CONFIG["epochs"]
+BATCH_SIZE = CNN_CONFIG["batch_size"]
+LEARNING_RATE = CNN_CONFIG["learning_rate"]
+WEIGHT_DECAY = CNN_CONFIG["weight_decay"]
+PATIENCE = CNN_CONFIG["patience"]
+SEED = CNN_CONFIG["seed"]
+CONV_CHANNELS = CNN_CONFIG["conv_channels"]
+KERNEL_SIZE = CNN_CONFIG["kernel_size"]
+HIDDEN_SIZE = CNN_CONFIG["hidden_size"]
+DROPOUT = CNN_CONFIG["dropout"]
 
 
 class IntrusionCNN(nn.Module):
