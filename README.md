@@ -17,7 +17,17 @@ On Linux/macOS, use `source .venv/bin/activate` instead.
 
 Install dependencies:
 
+For CPU only installation, install Pytorch first
+
 ```bash
+python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+```
+
+For NVIDIA CUDA 12.8
+
+```bash
+python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 python -m pip install -r requirements.txt
 ```
 
