@@ -1,7 +1,8 @@
 # Datasets
-data/
+data/MachineLearningCVE
+data/processed
 *.zip
-*.npy
+data/processed/*.npy
 
 
 reports/
