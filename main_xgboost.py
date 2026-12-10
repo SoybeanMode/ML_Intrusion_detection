@@ -15,7 +15,7 @@ from xgboost import XGBClassifier
 
 
 # Change these settings as needed.
-DATA_DIR = Path('data/processed')
+DATA_DIR = Path('data/sample')
 DEVICE = 'cuda'  # Use 'cpu' if you are not training on an NVIDIA GPU.
 N_ESTIMATORS = 1000
 MAX_DEPTH = 6

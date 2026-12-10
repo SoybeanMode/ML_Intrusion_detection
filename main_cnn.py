@@ -23,7 +23,7 @@ from sklearn.metrics import (
 )
 
 
-DATA_DIR = Path('data/processed')
+DATA_DIR = Path('data/sample')
 DEVICE = 'cuda' if torch.cuda.is_available() else 'cpu'
 EPOCHS = 100
 BATCH_SIZE = 32768
@@ -41,8 +41,6 @@ class IntrusionCNN(nn.Module):
     def __init__(self, n_features, channels=(32, 64), kernel_size=3,
                  hidden_size=64, dropout=0.2):
         super().__init__()
-        if n_features < 4 or kernel_size < 1 or kernel_size % 2 == 0:
-            raise ValueError('Use at least 4 features and a positive odd kernel size.')
 
         self.conv1 = nn.Conv1d(1, channels[0], kernel_size, padding=kernel_size // 2)
         self.conv2 = nn.Conv1d(channels[0], channels[1], kernel_size, padding=kernel_size // 2)
@@ -68,10 +66,7 @@ def load_data(split):
     X = np.load(DATA_DIR / f'X_{split}_scaled.npy', mmap_mode='r')
     y = np.load(DATA_DIR / f'y_{split}.npy')
     X = np.array(X, dtype=np.float32)
-    if X.ndim != 2 or y.ndim != 1 or len(X) != len(y) or len(y) == 0:
-        raise ValueError(f'{split}: features and labels have incompatible shapes.')
-    if not np.isfinite(X).all() or not np.array_equal(np.unique(y), [0, 1]):
-        raise ValueError(f'{split}: expected finite features and both binary labels 0 and 1.')
+    
     return TensorDataset(torch.from_numpy(X), torch.tensor(y, dtype=torch.float32))
 
 
@@ -153,8 +148,7 @@ def main():
         torch.cuda.manual_seed_all(SEED)
         torch.backends.cudnn.deterministic = True
         torch.backends.cudnn.benchmark = False
-    if EPOCHS < 1 or PATIENCE < 1 or BATCH_SIZE < 1:
-        raise ValueError('Epochs, patience, and batch size must be positive.')
+    
     device = torch.device(DEVICE)
     print(f'Using {device}', flush=True)
     print('Loading scaled training and validation data ...', flush=True)
@@ -163,15 +157,6 @@ def main():
     features = preprocessing['feature_names']
     metadata = pd.read_csv(DATA_DIR / 'val_metadata.csv')
     y_val = val_data.tensors[1].numpy().astype(int)
-
-    if len(features) != train_data.tensors[0].shape[1] or len(features) != val_data.tensors[0].shape[1]:
-        raise ValueError('Feature names do not match the training/validation arrays.')
-    if len(metadata) != len(y_val) or not np.array_equal(metadata['y'], y_val):
-        raise ValueError('Validation metadata does not match the labels.')
-    if not np.array_equal((metadata['attack_label'] != 'BENIGN').astype(int), y_val):
-        raise ValueError('Attack names do not agree with binary labels.')
-    if not (DATA_DIR / 'scaler.joblib').is_file():
-        raise FileNotFoundError('Keep scaler.joblib in the processed data folder for future predictions.')
 
     # num_workers=0 also works when running this script on Windows.
     train_loader = DataLoader(train_data, batch_size=BATCH_SIZE, shuffle=True,

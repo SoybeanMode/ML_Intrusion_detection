@@ -46,7 +46,7 @@ def load_split(directory, name):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--data-dir', type=Path, default=Path('data/processed'))
+    p.add_argument('--data-dir', type=Path, default=Path('data/sample'))
     p.add_argument('--output-dir', type=Path, default=None)
     p.add_argument('--n-estimators', type=int, default=100)
     p.add_argument('--max-depth', type=int, default=None)

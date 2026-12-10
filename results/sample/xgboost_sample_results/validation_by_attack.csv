@@ -1,0 +1,12 @@
+attack_label,support,predicted_attack,predicted_attack_rate
+BENIGN,831,1,0.0012033694344163659
+Bot,2,0,0.0
+DDoS,51,51,1.0
+DoS GoldenEye,2,0,0.0
+DoS Hulk,72,62,0.8611111111111112
+DoS Slowhttptest,4,1,0.25
+DoS slowloris,1,1,1.0
+FTP-Patator,2,2,1.0
+PortScan,33,32,0.9696969696969697
+Web Attack - Brute Force,1,0,0.0
+Web Attack - XSS,1,0,0.0

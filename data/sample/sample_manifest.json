@@ -1,0 +1,23 @@
+{
+  "purpose": "Demonstration sample; not the full experimental dataset.",
+  "source": "data\\processed",
+  "seed": 195,
+  "splits": {
+    "train": {
+      "rows": 1000,
+      "benign": 831,
+      "attack": 169
+    },
+    "val": {
+      "rows": 1000,
+      "benign": 831,
+      "attack": 169
+    },
+    "test": {
+      "rows": 1000,
+      "benign": 831,
+      "attack": 169
+    }
+  },
+  "note": "preprocessing_report.json describes the full source dataset. Sample sizes are recorded in this manifest. Scaled arrays use the original full-training-data scaler."
+}
